@@ -216,6 +216,8 @@ class Matrix:
         if self.m == 0:
             if any(Fraction(v) for v in rhs):
                 raise NoSolutionError("No solution: contradictory constant equation")
+            if self.n:
+                raise InfiniteSolutionsError("Identity-only system: no variable is constrained")
             return [], 0
         augmented = [row[:] + [Fraction(b)] for row, b in zip(self.rows, rhs)]
         pivot_columns: list[int] = []
