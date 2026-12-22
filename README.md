@@ -43,3 +43,5 @@ solutions; a false constant equation (`0=5`) has none.
 The graph is an equation/variable incidence view for inspection. It does not
 claim to derive a topological solving order; the matrix solver performs the
 actual system solution.
+
+The regression suite runs on Python 3.10, 3.11, 3.12, and 3.13 in GitHub Actions.
