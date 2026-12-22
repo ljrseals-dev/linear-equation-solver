@@ -1,0 +1,2 @@
+# No external deps for the scaffold; plug in first-graph / matriculation when available.
+# pytest optional for running tests more formally
