@@ -1,45 +1,45 @@
-# Equation Solver (completed)
+# Linear Equation Solver
 
-Single-file linear equation solver that combines:
-
-- **Graph** dependency model (first-graph style)
-- **Matrix** Gaussian-elimination solver (matriculation style)
-- A real parser for equations like `2x+3y=7`
-- Residual verification
-
-No external dependencies.
+A dependency-free Python solver for systems of **linear** equations. It uses
+exact rational arithmetic internally and converts to floats only at the
+backward-compatible convenience API / CLI boundary.
 
 ## Run
 
 ```bash
-python equation_solver.py                 # demo + tests
 python equation_solver.py "2x=10"
 python equation_solver.py "2x+3y=7" "x-y=1"
+python -m unittest discover -v
 ```
 
-## What it does
+## Supported expression syntax
 
-1. Parses each equation string into coefficients + constant.
-2. Builds a variable → equation dependency graph.
-3. Assembles the coefficient matrix and solves `Ax = b`.
-4. Reports the solution and a residual (should be ~0).
+- Variables such as `x`, `rate`, and `_value2`
+- Integer, decimal, and scientific-notation constants (`0.125`, `1e-3`)
+- Unary signs, parentheses, addition and subtraction
+- Explicit and implicit multiplication: `2*x`, `2x`, `2(x+1)`
+- Division by a non-zero scalar expression: `(x+1)/2`
 
-## Files
+Multiplication of two variable-bearing expressions, division by a variable
+expression, powers, and other nonlinear operations are rejected.
 
-| File | Role |
-|------|------|
-| `equation_solver.py` | **The completed program** (graph + matrix + parser + CLI) |
-| `equation_solver_adapter.py` | Original protocol scaffold (kept for reference) |
-| `test_adapter.py` | Original minimal fake test |
-| `AUDIT_PROMPT.md` | Prompt for auditing the three upstream repos |
+## Python API
 
-## Related repos
+```python
+from equation_solver import solve_equations, solve_detailed
 
-- [Equation-Solver-v2](https://github.com/ljrseals-dev/Equation-Solver-v2)
-- [first-graph](https://github.com/ljrseals-dev/first-graph)
-- [matriculation](https://github.com/ljrseals-dev/matriculation)
+solution = solve_equations("2x+3y=7", "x-y=1")
+details = solve_detailed("2x+3y=7", "x-y=1")
+print(solution)          # {'x': 2.0, 'y': 1.0}
+print(details.rank)      # coefficient-matrix rank
+print(details.residual)  # exact Fraction residual
+```
 
-## Limits
+The detailed API distinguishes a unique solution from an inconsistent system
+(`NoSolutionError`) and a consistent underdetermined system
+(`InfiniteSolutionsError`). A constant identity (`0=0`) has infinitely many
+solutions; a false constant equation (`0=5`) has none.
 
-Linear equations only: no parentheses, division, powers or scientific notation.
-A system must have exactly one solution; otherwise an error says why.
+The graph is an equation/variable incidence view for inspection. It does not
+claim to derive a topological solving order; the matrix solver performs the
+actual system solution.
